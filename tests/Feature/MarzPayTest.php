@@ -60,33 +60,11 @@ class MarzPayTest extends TestCase
                 ]);
     }
 
-    public function test_can_send_payment()
+    public function test_payout_routes_are_removed()
     {
-        Http::fake([
-            'https://wallet.wearemarz.com/api/v1/send-money' => Http::response([
-                'status' => 'success',
-                'message' => 'Send money initiated successfully.',
-                'data' => [
-                    'transaction' => [
-                        'uuid' => 'send-uuid-123',
-                        'reference' => 'SEND001',
-                        'status' => 'processing'
-                    ]
-                ]
-            ], 200)
-        ]);
-
-        $response = $this->postJson('/test/payments/send', [
-            'amount' => 500,
-            'phone_number' => '+256700000000',
-            'description' => 'Test disbursement'
-        ]);
-
-        $response->assertStatus(200)
-                ->assertJson([
-                    'success' => true,
-                    'message' => 'Payment sent successfully'
-                ]);
+        $this->postJson('/api/marzpay/send', ['amount' => 500, 'phone_number' => '+256700000000'])->assertNotFound();
+        $this->postJson('/test/payments/send', ['amount' => 500, 'phone_number' => '+256700000000'])->assertNotFound();
+        $this->postJson('/api/payments/send', ['amount' => 500, 'phone_number' => '+256700000000'])->assertNotFound();
     }
 
     public function test_validates_payment_request()

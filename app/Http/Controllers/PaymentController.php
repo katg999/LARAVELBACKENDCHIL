@@ -109,52 +109,6 @@ class PaymentController extends Controller
         }
     }
 
-    /**
-     * Send payment to customer (disbursement)
-     */
-    public function sendPayment(Request $request)
-    {
-        $request->validate([
-            'amount' => 'required|numeric|min:500|max:10000000',
-            'phone_number' => 'required|string|regex:/^\+256\d{9}$/',
-            'description' => 'nullable|string|max:255',
-        ]);
-
-        try {
-            $data = [
-                'amount' => $request->amount,
-                'phone_number' => $request->phone_number,
-                'country' => 'UG',
-                'reference' => (string) Str::uuid(),
-                'description' => $request->description ?? 'Payment disbursement',
-                'callback_url' => route('marzpay.webhook'),
-            ];
-
-            $response = $this->marzPayService->sendMoney($data);
-
-            if (($response['status'] ?? null) === 'success') {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Payment sent successfully',
-                    'data' => $response['data']
-                ]);
-            }
-
-            return response()->json([
-                'success' => false,
-                'message' => $response['message'] ?? 'Payment sending failed'
-            ], 400);
-
-        } catch (\Exception $e) {
-            Log::error('Payment Sending Error: ' . $e->getMessage());
-
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred while sending payment'
-            ], 500);
-        }
-    }
-
     // Check payment status
     public function paymentStatus($referenceId)
     {
