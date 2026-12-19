@@ -846,7 +846,6 @@ Route::post('/marzpay/webhook', [PaymentController::class, 'handleCallback'])->n
 // MarzPay Payment Routes (authenticated)
 Route::prefix('api/payments')->middleware('auth')->group(function () {
     Route::post('/collect', [PaymentController::class, 'requestPayment'])->name('api.payments.collect');
-    Route::post('/send', [PaymentController::class, 'sendPayment'])->name('api.payments.send');
     Route::get('/status/{referenceId}', [PaymentController::class, 'paymentStatus'])->name('api.payments.status');
     Route::get('/balance', [PaymentController::class, 'accountBalance'])->name('api.payments.balance');
 });
@@ -854,7 +853,6 @@ Route::prefix('api/payments')->middleware('auth')->group(function () {
 // MarzPay Test Routes (no auth for testing)
 Route::prefix('test/payments')->group(function () {
     Route::post('/collect', [PaymentController::class, 'requestPayment'])->name('test.payments.collect');
-    Route::post('/send', [PaymentController::class, 'sendPayment'])->name('test.payments.send');
     Route::get('/status/{referenceId}', [PaymentController::class, 'paymentStatus'])->name('test.payments.status');
     Route::get('/balance', [PaymentController::class, 'accountBalance'])->name('test.payments.balance');
 });
